@@ -38,7 +38,7 @@ function prEntry(item, target) {
 export function discoverOwnedPrs({ gh, cwd, targets = [] }) {
   const byUrl = new Map();
   const discovered = [];
-  for (const item of ghItems(gh, ['search', 'prs', '--author', '@me', '--state', 'all', '--json', SEARCH_FIELDS], cwd)) {
+  for (const item of ghItems(gh, ['search', 'prs', '--author', '@me', '--json', SEARCH_FIELDS], cwd)) {
     const target = item && item.repository && typeof item.repository.nameWithOwner === 'string' ? item.repository.nameWithOwner : null;
     if (!item || typeof item.url !== 'string' || item.url === '' || target === null) continue;
     byUrl.set(item.url, prEntry(item, target));

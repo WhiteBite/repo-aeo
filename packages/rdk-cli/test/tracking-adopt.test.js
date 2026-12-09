@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { adoptRows, applyAdopt, discoverOwnedPrs, matchAdoptable } from '../src/distribution/tracking/adopt.js';
 
-const SEARCH_ARGS = ['search', 'prs', '--author', '@me', '--state', 'all', '--json', 'url,repository,number,title,state,isDraft'];
+const SEARCH_ARGS = ['search', 'prs', '--author', '@me', '--json', 'url,repository,number,title,state,isDraft'];
 
 function listArgs(target) {
   return ['pr', 'list', '-R', target, '--author', '@me', '--state', 'all', '--json', 'url,number,title,state,isDraft,headRefName'];
