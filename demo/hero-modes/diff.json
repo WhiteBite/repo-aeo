@@ -1,0 +1,27 @@
+{
+  "kind": "hero",
+  "palette": "dark",
+  "mode": "diff",
+
+  "eyebrow": "COMMENT GATE",
+  "title": "Block AI slop\nbefore it lands",
+  "subtitle": "One deterministic policy for AI comments: enforced at write, commit and CI time.",
+  "meta": "19 rules · 0 runtime deps",
+
+  "before": {
+    "label": "BLOCKED",
+    "title": "multi-line-comment",
+    "lines": ["// Auth flips re-run the guard chain via refreshListenable on the SAME"],
+    "note": "same line x3 consecutive"
+  },
+  "after": {
+    "label": "GATE SAYS",
+    "title": "one line of WHY",
+    "lines": ["compress to one line of WHY", "keep the invariant/constraint"],
+    "tone": "warn"
+  },
+  "verdict": {
+    "title": "slop-gate: multi-line-comment [error]",
+    "lines": ["at app_router.dart"]
+  }
+}

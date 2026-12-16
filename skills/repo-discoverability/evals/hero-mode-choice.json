@@ -1,0 +1,62 @@
+{
+  "schema": "rdk-hero-eval/1",
+  "how_to_run": "For each case, ask the agent to choose a hero mode for the prompt using skills/repo-discoverability/references/visual-assets.md, then compare its answer to `expected`. A case passes when the chosen mode matches; `catches` lists the wrong answers the case is designed to catch.",
+  "cases": [
+    {
+      "id": "gate-repeated-failures-rail",
+      "prompt": "A tool-call error gate that reminds on a repeated failure and blocks on the next session's repeat.",
+      "expected": { "mode": "rail" },
+      "essence": "The proof is an escalation over time, ending in the tool's own blocking message.",
+      "catches": ["split cards", "diff panel", "report score"]
+    },
+    {
+      "id": "comment-gate-diff",
+      "prompt": "A comment linter that blocks a multi-line AI comment and tells the author to keep one line of WHY.",
+      "expected": { "mode": "diff" },
+      "essence": "The proof is a blocked input paired with the gate's exact correction.",
+      "catches": ["split cards", "rail session counts", "report score"]
+    },
+    {
+      "id": "audit-score-report",
+      "prompt": "A repository auditor whose autofix moves the score from 58 to 83 across six axes.",
+      "expected": { "mode": "report" },
+      "essence": "The proof is a measured before/after, including the per-axis movement.",
+      "catches": ["split cards", "rail", "diff"]
+    },
+    {
+      "id": "single-idea-copy-only",
+      "prompt": "A library whose value is one sentence: it runs every check offline with zero dependencies.",
+      "expected": { "mode": "copy-only" },
+      "essence": "No honest visual proof exists; typography carries the claim.",
+      "catches": ["invented cards", "invented terminal output"]
+    },
+    {
+      "id": "app-screens-wall",
+      "prompt": "A desktop app with three real screens: a dashboard, a detail view and a settings pane.",
+      "expected": { "mode": "wall" },
+      "essence": "The proof is a grid of real screenshots.",
+      "catches": ["copy-only", "rail"]
+    },
+    {
+      "id": "research-method-strip",
+      "prompt": "A research project with three method steps that produced three measured results.",
+      "expected": { "mode": "strip" },
+      "essence": "The proof is a sequence of equally weighted evidence cards.",
+      "catches": ["rail escalation", "report score"]
+    },
+    {
+      "id": "scaffold-proof-split",
+      "prompt": "A project template with three true proof cards next to a short pitch.",
+      "expected": { "mode": "split" },
+      "essence": "The scaffold shape and the proof cards are equally important.",
+      "catches": ["copy-only", "wall"]
+    },
+    {
+      "id": "pure-utility-no-hero",
+      "prompt": "A formatter library whose only public API is formatBytes(n).",
+      "expected": { "mode": null },
+      "essence": "A pure utility has no honest hero material; make no hero at all.",
+      "catches": ["any hero mode", "invented output"]
+    }
+  ]
+}

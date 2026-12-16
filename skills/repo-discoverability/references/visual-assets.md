@@ -536,25 +536,26 @@ Minimal example:
 ## Hero (project-native banner)
 
 A hero is the repository's own banner: one static PNG stating what the project is
-and proving it with the repo's verifiable numbers. It is a cover, not a
-before/after — no session, no panels, no tool output.
+and proving it with the repo's verifiable numbers, a real score change, or the
+tool's own blocking output. It is a cover, not a tutorial: the proof is one
+artifact, not a walkthrough.
 
 Make one **only when the repository has honest material to state**: real counts
-(checks, axes, tools, dependency counts), real commands, real surfaces. Never as
-decoration, and never with invented adoption numbers, benchmarks or testimonials
-— every card must state something true and checkable in the repo, or the hero is
-not made.
+(checks, axes, tools, dependency counts), real commands, real surfaces, real
+tool output. Never as decoration, and never with invented adoption numbers,
+benchmarks, sample output or testimonials — every claim must be true and
+checkable in the repo, or the hero is not made.
 
 The locked template is `skills/repo-discoverability/scripts/hero.html`; the
 source of truth is a hero JSON in `demo/` validated by `validateHero` through the
 same `check-slot.mjs`.
 
-- **58/42 split.** A 900 CSS px stage with **48px minimum edge padding**; the
-  default `split` mode is a two-column grid — 58% carries the eyebrow, title,
-  subtitle and meta, 42% carries the card stack (up to 4). `mode: "copy-only"`
-  hides the cards and centers the copy.
+- **900px stage, 48px edge padding.** `split` is a 58/42 two-column grid:
+  58% carries the eyebrow, title, subtitle and meta, 42% carries the card stack
+  (up to 4). `copy-only` hides the cards and centers the copy. `strip`, `wall`,
+  `rail`, `diff` and `report` span the full content width below the copy.
 - **Bimodal type scale, no middle sizes.** Display `>= 48px` (the template ships
-  56px), body text `>= 15px` (17-20px), micro `>= 13px`. Never 30-40px: the
+  52px), body text `>= 15px` (17-20px), micro `>= 13px`. Never 30-40px: the
   display/body contrast is what reads as quality. The same `check-typography.mjs`
   gate covers the hero selectors and errors on any unmapped selector.
 - **Exactly 6 palette roles.** `--bg`, `--fg`, `--muted`, `--card`, `--line` plus
@@ -564,10 +565,10 @@ same `check-slot.mjs`.
   to encode escalation: amber for a reminder, red for enforcement. They are
   state, not decoration, so a card never borrows them for variety.
 - **Depth from offset duplicate-shape shadows, never filters or gradients:**
-  `box-shadow: 8px 10px 0 rgba(0,0,0,0.38)` on dark, `rgba(23,32,51,0.12)` on
-  light. Cards overlap slightly (negative margin) so the stack reads as a fan;
-  per-card `rotate` is clamped to -6..6 — author within ±2 so no card's text
-  slides under its neighbour.
+  `box-shadow: 5px 6px 0 rgba(0,0,0,0.28)` on dark, `rgba(23,32,51,0.10)` on
+  light. Cards stack with a positive `margin-top` (18px), so no card overlaps
+  its neighbour; per-card `rotate` is clamped to -6..6 — author within ±2 so no
+  card's text slides under its neighbour.
 - **No gradients unless they describe real material** (metal, glass). No glowing
   lines, no decorative grids or patterns: the accent dot next to the eyebrow is
   the only decoration.
@@ -592,6 +593,19 @@ mode plus palette for every repository.
   message part. Use it when the repository has real output worth quoting: the
   quoted message is the proof, and the rail is what makes the escalation
   visible instead of asserted.
+- `diff`: two full-width panels, blocked input on the left and the gate's exact
+  correction on the right, with the real verdict underneath. Use it when the
+  proof is a transformation: what the tool rejected and the phrase it tells the
+  author to write instead. The left panel may quote one real blocked line plus a
+  count when the same line repeats; the right panel quotes the rule's own
+  correction, never an invented "after" snippet.
+- `report`: a large before/after score, a compact axis table and the command
+  that caused the change. Use it when the proof is measured: a real audit score
+  moving from a real before to a real after, with per-axis deltas. The numbers
+  must come from an actual run, not from a target.
+
+Pick the mode that matches the evidence, not the repository category. The
+category table below is a starting point, not a lock.
 
 | `project.category` | Default mode | Why |
 | --- | --- | --- |
@@ -609,14 +623,19 @@ warning); `split` allows 0..4.
 
 ### Mode gallery
 
-Committed references, same copy and palette, so only the composition differs:
+Committed references, one per mode. The first four share copy and palette, so
+only the composition differs; `rail`, `diff` and `report` use their real
+evidence because the mode exists to carry it.
 
 | Mode | Reference |
 | --- | --- |
-| `split` | [`assets/rdk-hero.png`](../../../assets/rdk-hero.png) — the shipped hero |
+| `split` | [`assets/hero-modes/split.png`](../../../assets/hero-modes/split.png) |
 | `copy-only` | [`assets/hero-modes/copy-only.png`](../../../assets/hero-modes/copy-only.png) |
 | `strip` | [`assets/hero-modes/strip.png`](../../../assets/hero-modes/strip.png) |
 | `wall` | [`assets/hero-modes/wall.png`](../../../assets/hero-modes/wall.png) |
+| `rail` | [`assets/hero-modes/rail.png`](../../../assets/hero-modes/rail.png) |
+| `diff` | [`assets/hero-modes/diff.png`](../../../assets/hero-modes/diff.png) |
+| `report` | [`assets/hero-modes/report.png`](../../../assets/hero-modes/report.png) |
 
 Sources live in `demo/hero-modes/`; regenerate with the command below, passing
 `--data demo/hero-modes/<mode>.json --out assets/hero-modes/<mode>.png`.
@@ -626,19 +645,40 @@ chars; `\n` breaks the display line), `subtitle` (required, <= 90; `\n` breaks
 the line), `palette` (required, `dark` | `light`), `eyebrow` (optional, <= 40,
 author it uppercase), `meta` (optional, <= 60), `accentWord` (optional, <= 24; a
 substring of `title` painted in the danger role), `mode` (optional, `split` |
-`copy-only` | `strip` | `wall` | `rail`, default `split`), `motif` (optional,
+`copy-only` | `strip` | `wall` | `rail` | `diff` | `report`, default `split`),
+`motif` (optional,
 `none` | `grid` | `rule`; only `none` renders), `accent` (optional `#rrggbb`,
 overrides `--accent1`) and `cards` (optional, max 4; each card has `heading` <=
 30, `body` <= 90, `rotate` in -6..6 and `tone` `accent1` | `accent2` |
 `accent3`, default `accent1`).
 
 `rail` mode adds two required arrays: `steps` (2 or 3 entries, each `label` <=
-24, optional `count` <= 6, `unit` <= 24, `note` <= 28) and `artifact` (1 or 2
-entries, each `title` <= 24 and `lines` of at most 2 strings, 44 chars each).
-Steps render in order; the last one is the gate and carries the artifact. The
-artifact is the only place real output appears, so quote the tool verbatim — if
-it does not fit in 44 characters, cut the phrase rather than paraphrase it. Both
-arrays are ignored outside `rail` mode, with a warning.
+24, optional `count` <= 6, `unit` <= 24, `note` <= 28, `call` <= 50) and
+`artifact` (1 or 2 entries, each `title` <= 24 and `lines` of at most 2 strings,
+44 chars each). Steps render in order; the last one is the gate and carries the
+artifact. The artifact is where the tool's blocking message appears verbatim, so
+quote it exactly — if it does not fit in 44 characters, cut the phrase rather
+than paraphrase it. `call` is a mono string excerpt of the repeated failed call,
+rendered identically under every step, including the gate; it shows what repeats
+instead of leaving it to the session counts. Both arrays are ignored outside
+`rail` mode, with a warning.
+
+`diff` mode requires `before` and `after` panels. Each panel has an optional
+`label` <= 16, a required `title` <= 30, `lines` of 1..4 strings with 72 chars
+each, an optional `note` <= 40 and an optional `tone` (`danger` | `warn` |
+`muted`). An optional `verdict` carries the real command output: `title` <= 40
+and `lines` of 1..2 strings, 52 chars each. Quote the blocked input and the
+rule's correction; do not compose an "after" snippet the tool never produced.
+
+`report` mode requires a `score` object and an `axes` array. `score` takes an
+optional `label` <= 24, required integer `before` and `after` in 0..100, and
+optional `beforeGrade` / `afterGrade` of at most 2 chars. `axes` takes 2..6
+entries, each with a required `label` <= 24 and integer `before` / `after` in
+0..100. The optional `verdict` is shared with `diff`. Every number must come
+from the same real run: the after-values are the post-fix audit, not estimates.
+
+`before`, `after`, `score`, `axes` and `verdict` are ignored outside their
+modes, with a warning.
 
 All injected text lands via `textContent` — repo metadata can never inject
 markup.

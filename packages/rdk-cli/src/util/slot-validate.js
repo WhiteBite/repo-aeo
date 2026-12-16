@@ -53,11 +53,86 @@ function validateHud(hud, label, errors) {
   }
 }
 
-const HERO_MODES = new Set(['split', 'copy-only', 'strip', 'wall', 'rail']);
+const HERO_MODES = new Set(['split', 'copy-only', 'strip', 'wall', 'rail', 'diff', 'report']);
 const HERO_MIN_CARDS = new Set(['strip', 'wall']);
 const HERO_MOTIFS = new Set(['none', 'grid', 'rule']);
 const HERO_TONES = new Set(['accent1', 'accent2', 'accent3']);
+const HERO_PANEL_TONES = new Set(['danger', 'warn', 'muted']);
 const HERO_HEX_RE = /^#[0-9a-f]{6}$/i;
+const HERO_MAX_AXES = 6;
+
+function heroScore(value) {
+  return Number.isInteger(value) && value >= 0 && value <= 100;
+}
+
+function validateHeroPanel(panel, label, errors) {
+  if (!panel || typeof panel !== 'object' || Array.isArray(panel)) {
+    errors.push(`${label} must be an object`);
+    return;
+  }
+  if (panel.label !== undefined) {
+    if (typeof panel.label !== 'string') {
+      errors.push(`${label}.label must be a string when present`);
+    } else if (panel.label.length > 16) {
+      errors.push(`${label}.label is ${panel.label.length} chars; the diff limit is 16`);
+    }
+  }
+  if (typeof panel.title !== 'string' || panel.title.trim() === '') {
+    errors.push(`${label}.title is required and must be a non-empty string`);
+  } else if (panel.title.length > 30) {
+    errors.push(`${label}.title is ${panel.title.length} chars; the diff limit is 30`);
+  }
+  if (!Array.isArray(panel.lines) || panel.lines.length === 0) {
+    errors.push(`${label}.lines is required and must be a non-empty array`);
+  } else {
+    if (panel.lines.length > 4) {
+      errors.push(`${label}.lines has ${panel.lines.length} entries; the diff takes at most 4`);
+    }
+    panel.lines.forEach((line, index) => {
+      if (typeof line !== 'string' || line.trim() === '') {
+        errors.push(`${label}.lines[${index}] must be a non-empty string`);
+      } else if (line.length > 72) {
+        errors.push(`${label}.lines[${index}] is ${line.length} chars; the diff panel fits 72`);
+      }
+    });
+  }
+  if (panel.note !== undefined) {
+    if (typeof panel.note !== 'string') {
+      errors.push(`${label}.note must be a string when present`);
+    } else if (panel.note.length > 40) {
+      errors.push(`${label}.note is ${panel.note.length} chars; the diff limit is 40`);
+    }
+  }
+  if (panel.tone !== undefined && !HERO_PANEL_TONES.has(panel.tone)) {
+    errors.push(`${label}.tone must be one of danger|warn|muted, got ${JSON.stringify(panel.tone)}`);
+  }
+}
+
+function validateHeroVerdict(verdict, errors) {
+  if (!verdict || typeof verdict !== 'object' || Array.isArray(verdict)) {
+    errors.push('verdict must be an object');
+    return;
+  }
+  if (typeof verdict.title !== 'string' || verdict.title.trim() === '') {
+    errors.push('verdict.title is required and must be a non-empty string');
+  } else if (verdict.title.length > 40) {
+    errors.push(`verdict.title is ${verdict.title.length} chars; the limit is 40`);
+  }
+  if (!Array.isArray(verdict.lines) || verdict.lines.length === 0) {
+    errors.push('verdict.lines is required and must be a non-empty array');
+  } else {
+    if (verdict.lines.length > 2) {
+      errors.push(`verdict.lines has ${verdict.lines.length} entries; the limit is 2`);
+    }
+    verdict.lines.forEach((line, index) => {
+      if (typeof line !== 'string' || line.trim() === '') {
+        errors.push(`verdict.lines[${index}] must be a non-empty string`);
+      } else if (line.length > 52) {
+        errors.push(`verdict.lines[${index}] is ${line.length} chars; the limit is 52`);
+      }
+    });
+  }
+}
 
 export function validateHero(obj) {
   const errors = [];
@@ -111,7 +186,7 @@ export function validateHero(obj) {
   }
   const mode = obj.mode === undefined ? 'split' : obj.mode;
   if (!HERO_MODES.has(mode)) {
-    errors.push(`mode must be one of split|copy-only|strip|wall|rail, got ${JSON.stringify(obj.mode)}`);
+    errors.push(`mode must be one of split|copy-only|strip|wall|rail|diff|report, got ${JSON.stringify(obj.mode)}`);
   }
   if (obj.motif !== undefined && !HERO_MOTIFS.has(obj.motif)) {
     errors.push(`motif must be one of none|grid|rule, got ${JSON.stringify(obj.motif)}`);
@@ -182,6 +257,13 @@ export function validateHero(obj) {
             errors.push(`${label}.${field} is ${step[field].length} chars; the rail limit is ${limit}`);
           }
         }
+        if (step.call !== undefined) {
+          if (typeof step.call !== 'string') {
+            errors.push(`${label}.call must be a string when present`);
+          } else if (step.call.length > 50) {
+            errors.push(`${label}.call is ${step.call.length} chars; the rail limit is 50`);
+          }
+        }
       });
     }
   }
@@ -219,6 +301,78 @@ export function validateHero(obj) {
         });
       });
     }
+  }
+  if (obj.before !== undefined) validateHeroPanel(obj.before, 'before', errors);
+  if (obj.after !== undefined) validateHeroPanel(obj.after, 'after', errors);
+  if (obj.verdict !== undefined) validateHeroVerdict(obj.verdict, errors);
+  if (obj.score !== undefined) {
+    if (!obj.score || typeof obj.score !== 'object' || Array.isArray(obj.score)) {
+      errors.push('score must be an object when present');
+    } else {
+      if (obj.score.label !== undefined) {
+        if (typeof obj.score.label !== 'string') {
+          errors.push('score.label must be a string when present');
+        } else if (obj.score.label.length > 24) {
+          errors.push(`score.label is ${obj.score.label.length} chars; the report limit is 24`);
+        }
+      }
+      for (const field of ['before', 'after']) {
+        if (!heroScore(obj.score[field])) {
+          errors.push(`score.${field} must be an integer 0-100, got ${JSON.stringify(obj.score[field])}`);
+        }
+      }
+      for (const field of ['beforeGrade', 'afterGrade']) {
+        if (obj.score[field] === undefined) continue;
+        if (typeof obj.score[field] !== 'string') {
+          errors.push(`score.${field} must be a string when present`);
+        } else if (obj.score[field].length > 2) {
+          errors.push(`score.${field} must be at most 2 chars`);
+        }
+      }
+    }
+  }
+  if (obj.axes !== undefined) {
+    if (!Array.isArray(obj.axes)) {
+      errors.push('axes must be an array when present');
+    } else {
+      if (obj.axes.length < 2 || obj.axes.length > HERO_MAX_AXES) {
+        errors.push(`axes has ${obj.axes.length} entries; the report takes 2 to ${HERO_MAX_AXES}`);
+      }
+      obj.axes.forEach((axis, index) => {
+        const label = `axes[${index}]`;
+        if (!axis || typeof axis !== 'object' || Array.isArray(axis)) {
+          errors.push(`${label} must be an object`);
+          return;
+        }
+        if (typeof axis.label !== 'string' || axis.label.trim() === '') {
+          errors.push(`${label}.label is required and must be a non-empty string`);
+        } else if (axis.label.length > 24) {
+          errors.push(`${label}.label is ${axis.label.length} chars; the report limit is 24`);
+        }
+        for (const field of ['before', 'after']) {
+          if (!heroScore(axis[field])) {
+            errors.push(`${label}.${field} must be an integer 0-100, got ${JSON.stringify(axis[field])}`);
+          }
+        }
+      });
+    }
+  }
+  if (mode === 'diff') {
+    if (obj.before === undefined) errors.push('diff mode requires a before panel');
+    if (obj.after === undefined) errors.push('diff mode requires an after panel');
+  }
+  if (mode === 'report') {
+    if (obj.score === undefined) errors.push('report mode requires a score object');
+    if (!Array.isArray(obj.axes) || obj.axes.length < 2) errors.push('report mode requires 2 to 6 axes');
+  }
+  if (mode !== 'diff' && (obj.before !== undefined || obj.after !== undefined)) {
+    warnings.push(`mode ${mode} ignores before/after; they render only in diff mode`);
+  }
+  if (mode !== 'report' && (obj.score !== undefined || obj.axes !== undefined)) {
+    warnings.push(`mode ${mode} ignores score/axes; they render only in report mode`);
+  }
+  if (mode !== 'diff' && mode !== 'report' && obj.verdict !== undefined) {
+    warnings.push(`mode ${mode} ignores verdict; it renders only in diff and report modes`);
   }
   if (mode === 'rail') {
     if (!Array.isArray(obj.steps) || obj.steps.length < 2) errors.push('rail mode requires 2 or 3 steps');

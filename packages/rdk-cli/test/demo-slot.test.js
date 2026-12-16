@@ -412,6 +412,27 @@ test('validateHero accepts a rail document with three steps and two artifact mes
   assert.deepEqual(warnings, []);
 });
 
+test('validateHero accepts a rail whose steps carry the repeated call excerpt', () => {
+  const call = 'rdk audit --env prod';
+  const steps = railDoc().steps.map((step) => ({ ...step, call }));
+  const { errors, warnings } = validateHero(railDoc({ steps }));
+  assert.deepEqual(errors, []);
+  assert.deepEqual(warnings, []);
+});
+
+test('validateHero rejects a rail step whose call is over 50 chars', () => {
+  const steps = railDoc().steps.map((step) => ({ ...step, call: 'x'.repeat(51) }));
+  const { errors } = validateHero(railDoc({ steps }));
+  assert.ok(errors.some((error) => /call/.test(error) && /50/.test(error)), 'expected a call length error');
+});
+
+test('validateHero accepts a rail document without any call field', () => {
+  const steps = railDoc().steps.map(({ call, ...rest }) => rest);
+  const { errors, warnings } = validateHero(railDoc({ steps }));
+  assert.deepEqual(errors, []);
+  assert.deepEqual(warnings, []);
+});
+
 test('validateHero rejects a rail without steps, with one step, or with an oversized artifact line', () => {
   assert.ok(validateHero(railDoc({ steps: undefined })).errors.some((error) => /rail mode requires 2 or 3 steps/.test(error)));
   assert.ok(validateHero(railDoc({ steps: [{ label: 'ONLY' }] })).errors.some((error) => /the rail takes 2 or 3/.test(error)));
@@ -424,6 +445,72 @@ test('validateHero warns when steps or artifact appear outside rail mode', () =>
   const { warnings } = validateHero(heroDoc({ mode: 'split', steps: railDoc().steps, artifact: railDoc().artifact }));
   assert.ok(warnings.some((warning) => /ignores steps/.test(warning)));
   assert.ok(warnings.some((warning) => /ignores artifact/.test(warning)));
+});
+
+function diffDoc(overrides = {}) {
+  return heroDoc({
+    mode: 'diff',
+    title: 'Block AI slop before it lands',
+    subtitle: 'One deterministic policy enforced at write, commit and CI time',
+    before: {
+      label: 'BLOCKED',
+      title: 'multi-line-comment',
+      lines: ['// Auth flips re-run the guard chain via refreshListenable on the SAME'],
+      note: 'x3 identical lines',
+    },
+    after: {
+      label: 'GATE SAYS',
+      title: 'one line of WHY',
+      lines: ['compress to one line of WHY', 'keep the invariant/constraint'],
+      tone: 'warn',
+    },
+    verdict: { title: 'slop-gate: multi-line-comment [error]', lines: ['at app_router.dart'] },
+    ...overrides,
+  });
+}
+
+function reportDoc(overrides = {}) {
+  return heroDoc({
+    mode: 'report',
+    title: 'Make your repo findable by agents',
+    subtitle: 'Audit, fix and gate the metadata that decides whether agents recommend your repo',
+    score: { label: 'discoverability', before: 58, after: 83, beforeGrade: 'D', afterGrade: 'B' },
+    axes: [
+      { label: 'README primitives', before: 33, after: 78 },
+      { label: 'Agent readiness', before: 60, after: 100 },
+      { label: 'npm readiness', before: 40, after: 55 },
+    ],
+    verdict: { title: 'rdk fix --apply', lines: ['18 files written', 'checks 26/48 → 39/48'] },
+    ...overrides,
+  });
+}
+
+test('validateHero accepts diff and report documents', () => {
+  assert.deepEqual(validateHero(diffDoc()).errors, []);
+  assert.deepEqual(validateHero(diffDoc()).warnings, []);
+  assert.deepEqual(validateHero(reportDoc()).errors, []);
+  assert.deepEqual(validateHero(reportDoc()).warnings, []);
+});
+
+test('validateHero rejects an incomplete diff and an oversized panel line', () => {
+  assert.ok(validateHero(diffDoc({ after: undefined })).errors.some((error) => /requires an after panel/.test(error)));
+  const longLine = { ...diffDoc().before, lines: ['x'.repeat(73)] };
+  assert.ok(validateHero(diffDoc({ before: longLine })).errors.some((error) => /fits 72/.test(error)));
+});
+
+test('validateHero rejects an incomplete report, an out-of-range score and too many axes', () => {
+  assert.ok(validateHero(reportDoc({ axes: undefined })).errors.some((error) => /requires 2 to 6 axes/.test(error)));
+  assert.ok(validateHero(reportDoc({ score: { before: 58, after: 101 } })).errors.some((error) => /score.after/.test(error)));
+  const manyAxes = Array.from({ length: 7 }, (_, i) => ({ label: `axis ${i}`, before: 10, after: 20 }));
+  assert.ok(validateHero(reportDoc({ axes: manyAxes })).errors.some((error) => /2 to 6/.test(error)));
+});
+
+test('validateHero warns when diff or report fields appear outside their mode', () => {
+  const diffOutside = validateHero(heroDoc({ mode: 'split', before: diffDoc().before, after: diffDoc().after, verdict: diffDoc().verdict }));
+  assert.ok(diffOutside.warnings.some((warning) => /ignores before\/after/.test(warning)));
+  assert.ok(diffOutside.warnings.some((warning) => /ignores verdict/.test(warning)));
+  const reportOutside = validateHero(heroDoc({ mode: 'split', score: reportDoc().score, axes: reportDoc().axes }));
+  assert.ok(reportOutside.warnings.some((warning) => /ignores score\/axes/.test(warning)));
 });
 
 test('validateHero warns when accentWord is not present in the title', () => {
@@ -474,7 +561,7 @@ test('validateHero rejects strip and wall modes with fewer than 3 cards', () => 
   assert.ok(noCards.errors.some((error) => /mode wall requires at least 3 cards/.test(error)), 'expected a wall minimum error without cards');
 });
 
-test('validateHero rejects an unknown mode by listing all four modes', () => {
+test('validateHero rejects an unknown mode by listing every mode', () => {
   const { errors } = validateHero(heroDoc({ mode: 'mesh' }));
   assert.ok(errors.some((error) => /mode/.test(error) && /split\|copy-only\|strip\|wall/.test(error)), 'expected a mode enum error');
 });
@@ -519,7 +606,7 @@ test('check-slot.mjs accepts both committed demo documents in one run', () => {
 test('check-slot.mjs accepts the committed mode gallery and each file states its own mode', () => {
   const dir = join(ROOT, 'demo', 'hero-modes');
   const files = readdirSync(dir).filter((name) => name.endsWith('.json')).sort();
-  assert.deepEqual(files, ['copy-only.json', 'strip.json', 'wall.json']);
+  assert.deepEqual(files, ['copy-only.json', 'diff.json', 'rail.json', 'report.json', 'split.json', 'strip.json', 'wall.json']);
   for (const name of files) {
     const doc = JSON.parse(readFileSync(join(dir, name), 'utf8'));
     assert.equal(doc.mode, name.replace(/\.json$/, ''), `${name} must declare its own mode`);

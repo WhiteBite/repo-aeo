@@ -1,31 +1,30 @@
 {
   "kind": "hero",
   "palette": "dark",
-  "mode": "split",
+  "mode": "report",
 
   "eyebrow": "DISCOVERABILITY KIT",
   "title": "Make your repo\nfindable by agents",
   "subtitle": "Audit, fix and gate the metadata that decides whether agents recommend your repo.",
-  "meta": "score 58 → 87 on fixtures/demo-repo",
+  "meta": "58 → 83 on fixtures/demo-repo",
 
-  "cards": [
-    {
-      "heading": "Audit",
-      "body": "49 checks · 6 axes · 0 runtime deps",
-      "tone": "accent1",
-      "rotate": -0.8
-    },
-    {
-      "heading": "Fix",
-      "body": "Run twice, no diff",
-      "tone": "accent2",
-      "rotate": 0.5
-    },
-    {
-      "heading": "Gate",
-      "body": "GitHub Action gates every PR",
-      "tone": "accent3",
-      "rotate": -0.3
-    }
-  ]
+  "score": {
+    "label": "discoverability",
+    "before": 58,
+    "after": 83,
+    "beforeGrade": "D",
+    "afterGrade": "B"
+  },
+  "axes": [
+    { "label": "GitHub metadata", "before": 100, "after": 100 },
+    { "label": "README primitives", "before": 33, "after": 78 },
+    { "label": "Agent readiness", "before": 60, "after": 100 },
+    { "label": "npm readiness", "before": 40, "after": 55 },
+    { "label": "Docs readiness", "before": 67, "after": 83 },
+    { "label": "Trust & hygiene", "before": 57, "after": 93 }
+  ],
+  "verdict": {
+    "title": "rdk fix --apply",
+    "lines": ["18 files written", "checks 26/48 → 39/48"]
+  }
 }

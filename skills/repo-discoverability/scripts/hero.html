@@ -251,6 +251,15 @@
   }
   .hero-rail-step[data-state="warn"] .hero-rail-note { color: var(--warn); }
 
+  .hero-rail-call {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 4px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
   .hero-gate {
     position: relative;
     z-index: 1;
@@ -276,8 +285,152 @@
     letter-spacing: 0.02em;
     margin-bottom: 2px;
   }
-  .hero-gate-part[data-state="block"] { background: var(--card-strong); color: var(--fg); }
+.hero-gate-part[data-state="block"] { background: var(--card-strong); color: var(--fg); }
   .hero-gate-part[data-state="block"] b { color: var(--danger); }
+
+  body[data-mode="diff"] .hero-grid,
+  body[data-mode="report"] .hero-grid { grid-template-columns: 1fr; }
+  body[data-mode="diff"] .hero-cards,
+  body[data-mode="report"] .hero-cards { display: none; }
+  body[data-mode="diff"] .hero-rail,
+  body[data-mode="report"] .hero-rail { display: none; }
+  body[data-mode="diff"] .hero-copy,
+  body[data-mode="report"] .hero-copy { position: relative; }
+  body[data-mode="diff"] .hero-meta,
+  body[data-mode="report"] .hero-meta {
+    position: absolute;
+    top: 0;
+    right: 0;
+    margin-top: 0;
+    font-family: var(--mono);
+    font-size: 13px;
+    text-align: right;
+  }
+
+  .hero-diff { display: none; margin-top: 30px; }
+  body[data-mode="diff"] .hero-diff { display: block; }
+  .hero-diff-panels { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: stretch; }
+  .hero-diff-panel {
+    position: relative;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 18px;
+    box-shadow: var(--card-shadow);
+  }
+  .hero-diff-panel:first-child::after {
+    content: "→";
+    position: absolute;
+    right: -19px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+  }
+  .hero-diff-label {
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .hero-diff-panel[data-tone="danger"] .hero-diff-label { color: var(--danger); }
+  .hero-diff-panel[data-tone="warn"] .hero-diff-label { color: var(--warn); }
+  .hero-diff-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--fg);
+    margin-top: 8px;
+  }
+  .hero-diff-line {
+    font-family: var(--mono);
+    font-size: 15px;
+    line-height: 1.45;
+    color: var(--muted);
+    margin-top: 8px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .hero-diff-note {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 10px;
+  }
+
+  .hero-verdict {
+    margin-top: 18px;
+    background: var(--card-strong);
+    border-radius: 10px;
+    padding: 14px 16px;
+    box-shadow: var(--card-shadow);
+  }
+  .hero-verdict-title {
+    font-family: var(--mono);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--fg);
+  }
+  .hero-verdict-line {
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  .hero-report { display: none; margin-top: 30px; }
+  body[data-mode="report"] .hero-report { display: block; }
+  .hero-report-main { display: grid; grid-template-columns: 260px 1fr; gap: 36px; align-items: start; }
+  .hero-report-score {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: var(--card-shadow);
+  }
+  .hero-report-label {
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .hero-report-numbers { display: flex; align-items: baseline; gap: 10px; margin-top: 10px; }
+  .hero-report-before,
+  .hero-report-after {
+    font-family: var(--mono);
+    font-size: 64px;
+    font-weight: 600;
+    line-height: 1;
+  }
+  .hero-report-before { color: var(--muted); }
+  .hero-report-after { color: var(--accent2); }
+  .hero-report-arrow {
+    font-family: var(--mono);
+    font-size: 48px;
+    font-weight: 400;
+    color: var(--muted);
+  }
+  .hero-report-grades {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 10px;
+  }
+  .hero-report-axes { display: flex; flex-direction: column; }
+  .hero-report-axis {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 16px;
+    align-items: baseline;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .hero-report-axis:last-child { border-bottom: 0; }
+  .hero-report-axis-label { font-size: 15px; color: var(--fg); }
+  .hero-report-axis-values { font-family: var(--mono); font-size: 15px; color: var(--muted); }
+  .hero-report-axis-after { color: var(--accent2); }
+  .hero-report-axis-delta { color: var(--warn); margin-left: 10px; }
 </style>
 </head>
 <body data-mode="split">
@@ -296,8 +449,27 @@
         </div>
       </div>
     </div>
-    <div class="hero-rail" data-hero-rail hidden>
+<div class="hero-rail" data-hero-rail hidden>
       <div class="hero-rail-steps" data-hero-steps></div>
+    </div>
+    <div class="hero-diff" data-hero-diff hidden>
+      <div class="hero-diff-panels" data-hero-diff-panels></div>
+      <div class="hero-verdict" data-hero-diff-verdict hidden></div>
+    </div>
+    <div class="hero-report" data-hero-report hidden>
+      <div class="hero-report-main">
+        <div class="hero-report-score">
+          <div class="hero-report-label" data-hero-report-label></div>
+          <div class="hero-report-numbers">
+            <span class="hero-report-before" data-hero-report-before></span>
+            <span class="hero-report-arrow">→</span>
+            <span class="hero-report-after" data-hero-report-after></span>
+          </div>
+          <div class="hero-report-grades" data-hero-report-grades></div>
+        </div>
+        <div class="hero-report-axes" data-hero-report-axes></div>
+      </div>
+      <div class="hero-verdict" data-hero-report-verdict hidden></div>
     </div>
   </div>
 
@@ -312,7 +484,7 @@
         document.documentElement.style.setProperty("--accent1", data.accent);
       }
 
-      function fill(name, value) {
+function fill(name, value) {
         var el = document.querySelector('[data-hero="' + name + '"]');
         if (!el) return;
         if (typeof value === "string" && value.trim() !== "") {
@@ -321,6 +493,27 @@
         } else {
           el.style.display = "none";
         }
+      }
+
+      function renderVerdict(host, verdict) {
+        if (!host) return;
+        var hasVerdict = verdict && typeof verdict === "object" && !Array.isArray(verdict)
+          && typeof verdict.title === "string" && verdict.title !== "";
+        host.hidden = !hasVerdict;
+        host.replaceChildren();
+        if (!hasVerdict) return;
+        var title = document.createElement("div");
+        title.className = "hero-verdict-title";
+        title.textContent = verdict.title;
+        host.appendChild(title);
+        var lines = Array.isArray(verdict.lines) ? verdict.lines.slice(0, 2) : [];
+        lines.forEach(function (line) {
+          if (typeof line !== "string" || line === "") return;
+          var row = document.createElement("div");
+          row.className = "hero-verdict-line";
+          row.textContent = line;
+          host.appendChild(row);
+        });
       }
 
 fill("eyebrow", data.eyebrow);
@@ -407,6 +600,12 @@ fill("eyebrow", data.eyebrow);
                 step.appendChild(note);
               }
             }
+            if (entry && typeof entry.call === "string" && entry.call !== "") {
+              var call = document.createElement("div");
+              call.className = "hero-rail-call";
+              call.textContent = entry.call;
+              step.appendChild(call);
+            }
             if (last) {
               var gate = document.createElement("div");
               gate.className = "hero-gate";
@@ -427,8 +626,117 @@ fill("eyebrow", data.eyebrow);
               });
               step.appendChild(gate);
             }
-            stepsHost.appendChild(step);
+stepsHost.appendChild(step);
           });
+        }
+      }
+
+      var diff = document.querySelector("[data-hero-diff]");
+      var hasPanels = data.before && typeof data.before === "object" && !Array.isArray(data.before)
+        && data.after && typeof data.after === "object" && !Array.isArray(data.after);
+      var useDiff = mode === "diff" && hasPanels;
+      if (mode === "diff" && !useDiff) document.body.setAttribute("data-mode", "split");
+      if (diff) {
+        diff.hidden = !useDiff;
+        if (useDiff) {
+          var panelsHost = diff.querySelector("[data-hero-diff-panels]");
+          panelsHost.replaceChildren();
+          [data.before, data.after].forEach(function (entry, index) {
+            var panel = document.createElement("div");
+            panel.className = "hero-diff-panel";
+            var tone = entry.tone === "warn" || entry.tone === "muted" ? entry.tone : index === 0 ? "danger" : "muted";
+            panel.setAttribute("data-tone", tone);
+            var label = document.createElement("div");
+            label.className = "hero-diff-label";
+            label.textContent = typeof entry.label === "string" && entry.label !== ""
+              ? entry.label
+              : index === 0 ? "BEFORE" : "AFTER";
+            panel.appendChild(label);
+            var title = document.createElement("div");
+            title.className = "hero-diff-title";
+            title.textContent = typeof entry.title === "string" ? entry.title : "";
+            panel.appendChild(title);
+            var lines = Array.isArray(entry.lines) ? entry.lines.slice(0, 4) : [];
+            lines.forEach(function (line) {
+              if (typeof line !== "string" || line === "") return;
+              var row = document.createElement("div");
+              row.className = "hero-diff-line";
+              row.textContent = line;
+              panel.appendChild(row);
+            });
+            if (typeof entry.note === "string" && entry.note !== "") {
+              var note = document.createElement("div");
+              note.className = "hero-diff-note";
+              note.textContent = entry.note;
+              panel.appendChild(note);
+            }
+            panelsHost.appendChild(panel);
+          });
+          renderVerdict(diff.querySelector("[data-hero-diff-verdict]"), data.verdict);
+        }
+      }
+
+      var report = document.querySelector("[data-hero-report]");
+      var score = data.score && typeof data.score === "object" && !Array.isArray(data.score) ? data.score : null;
+      var axes = Array.isArray(data.axes) ? data.axes.slice(0, 6) : [];
+      var scoreBefore = score ? Number(score.before) : NaN;
+      var scoreAfter = score ? Number(score.after) : NaN;
+      var useReport = mode === "report" && Number.isFinite(scoreBefore) && Number.isFinite(scoreAfter) && axes.length >= 2;
+      if (mode === "report" && !useReport) document.body.setAttribute("data-mode", "split");
+      if (report) {
+        report.hidden = !useReport;
+        if (useReport) {
+          var reportLabel = report.querySelector("[data-hero-report-label]");
+          if (typeof score.label === "string" && score.label !== "") {
+            reportLabel.textContent = score.label;
+            reportLabel.style.display = "";
+          } else {
+            reportLabel.style.display = "none";
+          }
+          report.querySelector("[data-hero-report-before]").textContent = String(scoreBefore);
+          report.querySelector("[data-hero-report-after]").textContent = String(scoreAfter);
+          var grades = report.querySelector("[data-hero-report-grades]");
+          if (typeof score.beforeGrade === "string" && typeof score.afterGrade === "string") {
+            grades.textContent = score.beforeGrade + " → " + score.afterGrade;
+            grades.style.display = "";
+          } else {
+            grades.style.display = "none";
+          }
+          var axesHost = report.querySelector("[data-hero-report-axes]");
+          axesHost.replaceChildren();
+          axes.forEach(function (axis) {
+            var before = Number(axis.before);
+            var after = Number(axis.after);
+            if (!Number.isFinite(before) || !Number.isFinite(after)) return;
+            var row = document.createElement("div");
+            row.className = "hero-report-axis";
+            var axisLabel = document.createElement("div");
+            axisLabel.className = "hero-report-axis-label";
+            axisLabel.textContent = typeof axis.label === "string" ? axis.label : "";
+            var values = document.createElement("div");
+            values.className = "hero-report-axis-values";
+            var beforeEl = document.createElement("span");
+            beforeEl.textContent = String(before);
+            var arrowEl = document.createElement("span");
+            arrowEl.textContent = " → ";
+            var afterEl = document.createElement("span");
+            afterEl.className = "hero-report-axis-after";
+            afterEl.textContent = String(after);
+            values.appendChild(beforeEl);
+            values.appendChild(arrowEl);
+            values.appendChild(afterEl);
+            var delta = after - before;
+            if (delta > 0) {
+              var deltaEl = document.createElement("span");
+              deltaEl.className = "hero-report-axis-delta";
+              deltaEl.textContent = "+" + delta;
+              values.appendChild(deltaEl);
+            }
+            row.appendChild(axisLabel);
+            row.appendChild(values);
+            axesHost.appendChild(row);
+          });
+          renderVerdict(report.querySelector("[data-hero-report-verdict]"), data.verdict);
         }
       }
     };
